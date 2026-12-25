@@ -17,6 +17,7 @@ const AdminOrders = () => {
             const res = await axios.get(`${import.meta.env.VITE_BASE_URL}/order/details`)
             setProducts(res.data.orders)
         }
+        
     
     const changeStatus=async(event,id)=>{
         const res=await axios.post(`${import.meta.env.VITE_BASE_URL}/order/change_status`,{id:id,status:event.target.value})
@@ -28,7 +29,7 @@ const AdminOrders = () => {
         }
     }
   return (
-    <div className='p-3 pt-20'>
+    <div className='p-3 pt-20 overflow-y-auto' style={{height:"580px"}}>
         <h1 className='mb-4'>Orders</h1>
         <table className='border'>
             <thead>
@@ -39,10 +40,12 @@ const AdminOrders = () => {
                     <th className='px-5 py-1 border-b'>Total</th>
                     <th className='px-5 py-1 border-b'>View Details</th>
                     <th className='px-5 py-1 border-b'>Status</th>
+                    <th className='px-5 py-1 border-b'>Address</th>
+                    
                 </tr>
             </thead>
             <tbody>
-                {products.map((product,index)=>(
+                { products.length>0 ? products.map((product,index)=>(
                     <tr className='hover:bg-gray-200' key={index}>
                         <td className='px-5 py-1 border-b'>{index+1}</td>
                         <td className='px-5 py-1 border-b'>{product.mobile}</td>
@@ -59,8 +62,21 @@ const AdminOrders = () => {
                                 <option value="canceled">canceled</option>
                             </select>
                         </td>
+                        <td className='px-5 py-1 border-b'>
+                            <p>{product.address.door_no},</p>
+                            <p>{product.address.street},</p>
+                            <p>{product.address.village_city},</p>
+                            <p>{product.address.taluke},</p>
+                            <p>{product.address.district},</p>
+                            <p>{product.address.state},</p>
+                            <p>{product.address.pinCode}.</p>
+                        </td>
                     </tr>
-                ))}
+                )):
+                 <tr className='hover:bg-gray-200'>
+                    <td  colSpan={7} className='text-center text-red-600 py-3'>No order found</td>
+                </tr>
+                }
             </tbody>
         </table>
     </div>

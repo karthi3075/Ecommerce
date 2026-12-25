@@ -26,7 +26,8 @@ const Users = () => {
                 </tr>
             </thead>
             <tbody>
-                {users.map((user,index)=>(
+                {users.length>0?
+                    users.map((user,index)=>(
                     <tr className='hover:bg-gray-200' key={user._id}>
                         <td className='px-5 py-1 border-b'>{index+1}</td>
                         <td className='px-5 py-1 border-b'>{user.name}</td>
@@ -34,7 +35,11 @@ const Users = () => {
                         <td className='px-5 py-1 border-b'>{user.email}</td>
                         <td className='px-5 py-1 border-b'>{user.role}</td>
                     </tr>
-                ))}
+                )):
+                <tr className='hover:bg-gray-200'>
+                    <td  colSpan={5} className='text-center text-red-600 py-3'>No user found</td>
+                </tr>
+            }
             </tbody>
         </table>
     </div>

@@ -27,7 +27,7 @@ const AdminLayout = () => {
   if (loading) return null
 
   return (
-    <div>
+    <div className='bg-slate-50 min-h-screen text-slate-900'>
         <AdminHeader/>
         <div className="grid grid-cols-5">
             <AdminSideBar/>

@@ -35,7 +35,7 @@ const ViewProducts = () => {
         navigate(`/admin/add_products/${id}`)
     }
   return (
-    <div className='p-3 pt-20 h-screen overflow-y-auto'>
+    <div className='p-3 pt-20 h-screen overflow-y-auto' style={{height:"580px"}}>
         <h1 className='mb-4'>Products</h1>
         <table className='border'>
             <thead>
@@ -51,18 +51,22 @@ const ViewProducts = () => {
                 </tr>
             </thead>
             <tbody>
-                {products.map((product,index)=>(
+                {products.length>0 ?products.map((product,index)=>(
                     <tr className='hover:bg-gray-200' key={product._id}>
                         <td className='px-5 py-1 border-b'>{index+1}</td>
                         <td className='px-5 py-1 border-b'>{product.productName}</td>
                         <td className='px-5 py-1 border-b'>{product.category}</td>
-                        <td className='px-5 py-1 border-b'><img src={`${api}/uploads/${product.filename}`} alt="" /></td>
+                        <td className='px-5 py-1 border-b'><img src={product.productImg_url} alt="" /></td>
                         <td className='px-5 py-1 border-b'>{product.price}</td>
                         <td className='px-5 py-1 border-b'>{product.description}</td>
                         <td className='px-5 py-1 border-b'><button onClick={()=>{handleEdit(product._id)}} className='px-2 py-1 text-white rounded bg-yellow-400 cursor-pointer'>Edit</button></td>
                         <td className='px-5 py-1 border-b'><button onClick={()=>{handleDelete(product._id)}} className='px-2 py-1 text-white rounded bg-red-700 cursor-pointer'>delete</button></td>
                     </tr>
-                ))}
+                )):
+                <tr className='hover:bg-gray-200'>
+                    <td  colSpan={8} className='text-center text-red-600 py-3'>No user found</td>
+                </tr>
+            }
             </tbody>
         </table>
     </div>

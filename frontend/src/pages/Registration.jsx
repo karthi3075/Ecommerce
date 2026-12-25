@@ -2,31 +2,35 @@ import { useForm } from "react-hook-form"
 import axios from "axios"
 import { Link, useNavigate } from "react-router-dom"
 import {toast} from "react-toastify"
+import { useState } from "react"
 
 export default function Registration() {
     const { register, handleSubmit, getValues, formState: { errors } } = useForm()
     const navigate=useNavigate()
+    const [loading,setLoading]=useState(false)
 
     const handle_submit = async(data) => {
         try{
+            setLoading(true)
             const response=await axios.post(`${import.meta.env.VITE_BASE_URL}/api/registration`,data)
             if(response.data.status){
-                console.log("ok")
                 navigate("/user/dashboard")
             }else{
+                setLoading(false)
                 console.log("this mobile number is already used use different number")
                 toast.warning("this mobile is already used")
             }
         }catch(error){
+            setLoading(false)
             console.log("this mobile number is already used")
             toast.warning("this mobile is already used use different number")
         }
 
     }
     return (
-        <div className="h-screen flex justify-center items-center bg-gray-700 max-w-screen">
-            <div className="p-5 bg-white rounded">
-                <h1 className="text-center font-bold text-2xl mb-4">Registration</h1>
+        <div className="h-screen flex justify-center items-center bg-slate-50 max-w-screen">
+            <div className="p-5 bg-white border border-slate-200 rounded">
+                <h1 className="text-center font-bold text-2xl mb-4 text-slate-900">Registration</h1>
                 <form action="" onSubmit={handleSubmit(handle_submit)} className="flex  flex-col gap-2">
                     <div className="flex flex-col">
                         <label htmlFor="" className="mb-1">Enter Name</label>
@@ -88,7 +92,7 @@ export default function Registration() {
                         {errors.confirm_password && <p className="text-sm mt-1 text-red-700">{errors.confirm_password.message}</p>}
                     </div>
 
-                    <button type="submit" className="cursor-pointer mt-3 px-2 py-2 bg-blue-600 rounded-md w-full text-white">Register</button>
+                    <button type="submit" className="cursor-pointer mt-3 px-2 py-2 bg-blue-600 rounded-md w-full text-white">{loading?"Loading...":"Register"}</button>
 
                 </form>
                 <div className="flex justify-end">

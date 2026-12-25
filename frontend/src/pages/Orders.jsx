@@ -9,6 +9,8 @@ import Loading from "../components/Loading"
 const Orders = () => {
     const [orders, setOrders] = useState([])
     const [loading, setLoading] = useState(false)
+    const [cancelId,setCancelId]=useState(null)
+    const [cancelLoading,setCancelLoading]=useState(false)
     useEffect(() => {
         fetchOrders()
     }, [])
@@ -22,11 +24,13 @@ const Orders = () => {
     }
 
     const cancelOrder = async (id) => {
-        setLoading(true)
+        setCancelLoading(true)
+        setCancelId(id)
         const res = await axios.delete(`${import.meta.env.VITE_BASE_URL}/order/delete`, { data: { id } })
         if (res.data.status) {
             fetchOrders()
-            setLoading(false)
+            setCancelId(null)
+            setCancelLoading(false)
             toast.success("order deleted")
         } else {
             toast.error("order not deleted")
@@ -42,12 +46,12 @@ const Orders = () => {
                 <div className='col-span-2'></div>
                 <div className='col-span-6'>
                     {!loading && orders.map((order) => (
-                        <div key={order._id} className='p-3 m-3 shadow'>
-                            <Link to={`/user/order_details/${order._id}`}>{order.products.length} products ordered</Link>
+                        <div key={order._id} className='p-3 m-3 shadow bg-white rounded-md'>
+                            <Link to={`/user/order_details/${order._id}`} className='text-blue-500'>{order.products.length} products ordered</Link>
                             <p>total amount: Rs.{order.total}</p>
                             <div className='flex justify-between items-center'>
                                 <p>Status: {order.status}</p>
-                                <button className='px-2 py-1 bg-red-600 text-white rounded cursor-pointer' onClick={() => { cancelOrder(order._id) }}>Cancel</button>
+                                <button className='px-2 py-1 bg-red-600 text-white rounded cursor-pointer' onClick={() => { cancelOrder(order._id) }}>{(cancelLoading&& order._id==cancelId)?"Loading...":"Cancel"}</button>
                             </div>
                         </div>
                     ))}

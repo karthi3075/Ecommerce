@@ -2,13 +2,16 @@ import { useForm } from "react-hook-form"
 import axios from "axios"
 import { Link, useNavigate } from "react-router-dom"
 import {toast} from "react-toastify"
+import { useState } from "react"
 
 export default function Login() {
     const { register, handleSubmit, formState: { errors } } = useForm()
     const navigate=useNavigate()
+    const [loading,setLoading]=useState(false)
 
     const handle_submit = async(data) => {
         try{
+            setLoading(true)
             const response=await axios.post(`${import.meta.env.VITE_BASE_URL}/api/login`,data)
             if(response.data.status){
                 navigate("/user/dashboard")
@@ -16,6 +19,7 @@ export default function Login() {
                 toast.error("invalid username or password")
             }
         }catch(error){
+            setLoading(false)
             if(error.response.status==429){
                 toast.warning(error.response.data.message)
             }else{
@@ -25,10 +29,10 @@ export default function Login() {
 
     }
     return (
-        <div className="h-screen flex justify-center items-center bg-gray-700 max-w-screen">
-            <div className="p-5 bg-white rounded ">
-                <h1 className="text-center font-bold text-2xl mb-4">Login</h1>
-                <form action="" onSubmit={handleSubmit(handle_submit)} className="flex  flex-col gap-2">
+        <div className="h-screen  flex justify-center items-center bg-slate-50 max-w-screen">
+            <div className="p-5 bg-white border border-slate-200 w-100 rounded ">
+                <h1 className="text-center font-bold text-2xl mb-4 text-slate-900">Login</h1>
+                <form action="" onSubmit={handleSubmit(handle_submit)} className="flex  flex-col gap-2 shodow-lg">
                     
                     <div className="flex flex-col">
                         <label htmlFor="" className="mb-1">Enter Mobile Number</label>
@@ -40,7 +44,7 @@ export default function Login() {
                                     message: "Enter a valid 10-digit mobile number",
                                 }
                             })}
-                            className="px-2 py-1 w-75 md:w-100 outline-2 rounded outline-blue-400" />
+                            className="px-2 py-1 w-full outline-2 rounded outline-blue-400" />
                         {errors.mobile && <p className="text-sm mt-1 text-red-700">{errors.mobile.message}</p>}
                     </div>
                     <div className="flex flex-col">
@@ -57,7 +61,7 @@ export default function Login() {
                         {errors.password && <p className="text-sm mt-1 text-red-700">{errors.password.message}</p>}
                     </div>
 
-                    <button type="submit" className="cursor-pointer mt-3 px-2 py-2 bg-blue-600 rounded-md w-full text-white">Login</button>
+                    <button type="submit" className="cursor-pointer mt-3 px-2 py-2 bg-blue-600 rounded-md w-full text-white">{loading? "Loading..." : "Login"}</button>
 
                 </form>
                 <div className="flex justify-end">

@@ -8,17 +8,18 @@ const UserLayout = () => {
     useEffect(()=>{
       const checkAuth = async () => {
         try {
+          
           await axios.get(`${import.meta.env.VITE_BASE_URL}/api/me`)
           setLoading(false)
         } catch (error) {
-          navigate("/login")
+          navigate("/")
         }
       }
       checkAuth()
     },[])
     if (loading) return null
   return (
-    <div>
+    <div className='bg-slate-50 min-h-screen'>
         <UserHeader/>
         <Outlet/>
     </div>

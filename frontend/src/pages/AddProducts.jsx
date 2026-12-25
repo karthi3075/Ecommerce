@@ -9,11 +9,14 @@ const AddProducts = () => {
     const { register, handleSubmit,reset,formState:{ errors } } = useForm()
     const [edit,setEdit]=useState(false)
     const [image,setImage]=useState("")
+    const [loading,setLoading]=useState(false)
     const navigate=useNavigate()
     const {id}=useParams()
 
     const fetchProduct=async()=>{
+                setLoading(true)
                 const res=await axios.post(`${import.meta.env.VITE_BASE_URL}/product/find`,{id:id})
+                setLoading(false)
                 console.log(res.data)
                 setImage(res.data.product.filename)
                 reset({
@@ -33,6 +36,7 @@ const AddProducts = () => {
     },[])
     const handle_submit = async(data) => {
         console.log(data)
+        setLoading(true)
         const formData=new FormData()
         formData.append("productName",data.productName)
         formData.append("price",data.price)
@@ -40,6 +44,7 @@ const AddProducts = () => {
         formData.append("category",data.category)
         formData.append("image",data.file[0])
         const response= await axios.post(`${import.meta.env.VITE_BASE_URL}/product/add_product`,formData)
+        setLoading(false)
         console.log(response.data)
         if(response.data.status){
             console.log("ok")
@@ -57,6 +62,7 @@ const AddProducts = () => {
 
     const handleEdit=async(data)=>{
         console.log(data)
+        setLoading(true)
         const formData=new FormData()
         formData.append("id",id)
         formData.append("productName",data.productName)
@@ -67,6 +73,7 @@ const AddProducts = () => {
             formData.append("image",data.file[0])
         }
         const response= await axios.patch(`${import.meta.env.VITE_BASE_URL}/product/edit_product`,formData)
+        setLoading(false)
         console.log(response.data)
         if(response.data.status){
             navigate("/admin/view_products")
@@ -79,9 +86,9 @@ const AddProducts = () => {
         }
     }
     return (
-        <div className='mt-20 p-3 flex justify-center items-center flex-col'>
+        <div className='mt-20 p-3 flex justify-center items-center flex-col  overflow-y-auto' style={{height:"520px"}}>
             <h1 className='mb-5'>Add Product</h1>
-            <form className='shadow p-3 rounded-md'>
+            <form className='shadow p-4 rounded-md bg-white' >
                 <div className="flex flex-col">
                     <label htmlFor="" className="mb-1">Enter Name</label>
                     <input type="text"
@@ -141,9 +148,9 @@ const AddProducts = () => {
                     {errors.file && <p className="text-sm mt-1 text-red-700">{errors.file.message}</p>}
                 </div>
                 {edit?
-                    <button className='px-2 py-1 bg-green-600 rounded text-white mt-4 w-full'  onClick={handleSubmit(handleEdit)}>Edit</button>
+                    <button className='px-2 py-1 bg-green-600 rounded text-white mt-4 w-full cursor-pointer'  onClick={handleSubmit(handleEdit)}>{loading?"Loading...":"Edit"}</button>
                 :
-                    <button className='px-2 py-1 bg-green-600 rounded text-white mt-4 w-full'  onClick={handleSubmit(handle_submit)}>Submit</button>
+                    <button className='px-2 py-1 bg-green-600 rounded text-white mt-4 w-full cursor-pointer'  onClick={handleSubmit(handle_submit)}>{loading?"Loading...":"Submit"}</button>
                 }
             </form>
         </div>

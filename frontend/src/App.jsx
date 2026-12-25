@@ -28,7 +28,11 @@ const App = () => {
     <>
     <BrowserRouter>
         <Routes>
-            <Route path="/" element={<Login/>}/>
+            <Route path="/" element={<UserLayout/>}>
+                <Route index element={<Products/>} />
+                <Route path='/home' element={<Products/>} />
+                <Route path='product_details/:id' element={<ProductDetails/>}/>
+            </Route>
             <Route path="/registration" element={<Registration/>}/>
             <Route path="/login" element={<Login/>}/>
             <Route path="/logout" element={<Logout/>}/>
