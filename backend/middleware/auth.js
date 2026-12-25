@@ -3,12 +3,12 @@ const auth = (req, res, next) => {
     const token = req.cookies.token
     if (!token) {
         req.user={role:"guest"}
-        next()
+        return next()
     }
     try {
         const decode = jwt.verify(token, process.env.jwt_secrete)
         req.user = decode
-        next()
+        return next()
     } catch (error) {
         res.status(500).json({
             status: false,
