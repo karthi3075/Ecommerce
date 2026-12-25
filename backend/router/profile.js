@@ -9,14 +9,21 @@ router.get("/view",auth,async(req,res)=>{
     const mobile=req.user.mobile
     try{
         const user=await User.findOne({mobile}).select("-password")
+        if (!user) {
+            return res.status(404).json({
+                status: false,
+                message: "User not found"
+            });
+        }
         res.status(200).json({
             status:true,
             user:user
         })
     }catch(error){
-        res.status(404).json({
+        console.log(error.message)
+        res.status(500).json({
             status:false,
-            message:"user not found"
+            message:error.message
         })
     }
 })
