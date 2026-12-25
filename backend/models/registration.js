@@ -46,11 +46,9 @@ const registrationSchema=new mongoose.Schema({
         type:Number
     },  
     img_url:{
-        required:true,
         type:String
     },
     img_public_id:{
-        required:true,
         type:String
     }
 })
