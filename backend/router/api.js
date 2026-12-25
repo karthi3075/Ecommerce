@@ -40,6 +40,7 @@ router.post("/registration", async (req, res) => {
             message: "user created"
         })
     } catch (error) {
+        console.log(error.message)
         res.status(500).json({
             status: false,
             message: error.message
