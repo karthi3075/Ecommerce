@@ -49,6 +49,7 @@ router.post("/registration", async (req, res) => {
 
 router.post("/login",loginLimit, async (req, res) => {
     try {
+        console.log(process.env.cloud_name)
         const { mobile, password } = req.body
         const user = await User.findOne({ mobile: mobile })
         if (!user) {
