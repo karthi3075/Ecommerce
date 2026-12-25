@@ -1,5 +1,6 @@
 const express=require("express")
 const dotenv=require("dotenv")
+dotenv.config()
 const cors=require("cors")
 const connectDB=require("./db")
 const router=require("./router/api")
@@ -10,11 +11,9 @@ const product=require("./router/product")
 const profile=require("./router/profile")
 const helmet=require("helmet")
 const cookieParser=require("cookie-parser")
-dotenv.config()
 connectDB();
 
 const app=express()
-app.set("trust proxy", 1);
 
 app.use(helmet({
     crossOriginResourcePolicy: {
@@ -33,10 +32,6 @@ app.use("/admin",admin)
 app.use("/product",product)
 app.use("/order",order)
 app.use("/profile",profile)
-
-app.use("/uploads", express.static(path.join(__dirname, "uploads")));
-
-
 app.listen(3000,()=>{
     console.log("server running")
 })

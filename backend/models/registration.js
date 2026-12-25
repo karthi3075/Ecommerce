@@ -23,6 +23,35 @@ const registrationSchema=new mongoose.Schema({
     },
     profileImg:{
         type:String
+    },
+    door_no:{
+        type:String
+    },
+    street:{
+        type:String
+    },
+    village_city:{
+        type:String
+    },
+    taluke:{
+        type:String
+    },
+    district:{
+        type:String
+    },
+    state:{
+        type:String
+    },
+    pinCode:{
+        type:Number
+    },  
+    img_url:{
+        required:true,
+        type:String
+    },
+    img_public_id:{
+        required:true,
+        type:String
     }
 })
 const User=mongoose.model("User",registrationSchema);

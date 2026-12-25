@@ -2,10 +2,8 @@ const jwt = require("jsonwebtoken")
 const auth = (req, res, next) => {
     const token = req.cookies.token
     if (!token) {
-        return res.status(401).json({
-            status: false,
-            message: "token not found"
-        })
+        req.user={role:"guest"}
+        next()
     }
     try {
         const decode = jwt.verify(token, process.env.jwt_secrete)

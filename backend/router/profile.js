@@ -2,6 +2,7 @@ const express=require("express")
 const auth=require("../middleware/auth")
 const User = require("../models/registration")
 const upload=require("../middleware/upload")
+const cloudinary=require("../config/cloudinary")
 const router=express.Router()
 
 router.get("/view",auth,async(req,res)=>{
@@ -22,18 +23,46 @@ router.get("/view",auth,async(req,res)=>{
 
 
 router.patch("/update", auth, upload.single("profileImg"), async (req, res) => {
-    const { name, email, mobile } = req.body
+    const { name, email, mobile,door_no,street,village_city,taluke,district,state,pinCode } = req.body
     const id = req.user.id
-
+    const response=await User.findOne({_id:id}).select("img_public_id")
+    console.log(response.img_public_id)
+    if(response.img_public_id){
+        await cloudinary.uploader.destroy(response.img_public_id)
+    }
     try {
         const updateData = {
             name,
             email,
-            mobile
+            mobile,
+            door_no,
+            street,
+            village_city,
+            taluke,
+            district,
+            state,
+            pinCode
         }
 
         if (req.file) {
-            updateData.profileImg = req.file.filename
+
+            const profileImg = req.file
+            const imageResult = await new Promise((resolve, reject) => {
+                const stream = cloudinary.uploader.upload_stream({
+                    resource_type: "image",
+                    folder: "products",
+                    public_id: Date.now().toString()
+                }, (error, result) => {
+                    if (error) {
+                        reject(error)
+                    } else {
+                        resolve(result)
+                    }
+                })
+                stream.end(profileImg.buffer)
+            })
+            updateData.img_url=imageResult.secure_url
+            updateData.img_public_id=imageResult.public_id
         }
 
         await User.findByIdAndUpdate(

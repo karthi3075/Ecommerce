@@ -17,7 +17,11 @@ const productSchema=new mongoose.Schema({
         required:true,
         type:String
     },  
-    filename:{
+    productImg_url:{
+        required:true,
+        type:String
+    },
+    productImg_public_id:{
         required:true,
         type:String
     }

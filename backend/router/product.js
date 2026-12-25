@@ -8,16 +8,34 @@ const Order = require("../models/order")
 const fs = require("fs")
 const path = require("path")
 const auth = require("../middleware/auth")
+const cloudinary = require("../config/cloudinary")
 router.post("/add_product", auth, upload.single("image"), async (req, res) => {
     try {
-        const { productName, price, description,category } = req.body
-        console.log(productName)
+        const { productName, price, description, category } = req.body
+
+        const image = req.file
+        const imageResult = await new Promise((resolve, reject) => {
+            const stream = cloudinary.uploader.upload_stream({
+                resource_type: "image",
+                folder: "products",
+                public_id: Date.now().toString()
+            }, (error, result) => {
+                if (error) {
+                    reject(error)
+                } else {
+                    resolve(result)
+                }
+            })
+            stream.end(image.buffer)
+        })
+
         const product = new Product({
             productName: productName,
             price: price,
             description: description,
-            category:category,
-            filename: req.file.filename
+            category: category,
+            productImg_url: imageResult.secure_url,
+            productImg_public_id: imageResult.public_id
         })
         await product.save()
         res.status(201).json({
@@ -25,6 +43,7 @@ router.post("/add_product", auth, upload.single("image"), async (req, res) => {
             message: "product created"
         })
     } catch (error) {
+        console.log(error.message)
         res.status(500).json({
             status: false,
             message: "server failed"
@@ -32,7 +51,7 @@ router.post("/add_product", auth, upload.single("image"), async (req, res) => {
     }
 })
 
-router.get("/view_product", auth, async (req, res) => {
+router.get("/view_product", async (req, res) => {
     try {
         const products = await Product.find()
         res.status(200).json({
@@ -46,7 +65,7 @@ router.get("/view_product", auth, async (req, res) => {
     }
 })
 
-router.post("/find", auth, async (req, res) => {
+router.post("/find", async (req, res) => {
     try {
         const { id } = req.body
         const product = await Product.findOne({ _id: id })
@@ -75,12 +94,8 @@ router.delete("/delete", auth, async (req, res) => {
                 message: "product not found"
             })
         }
-
-        const filePath = path.join(__dirname, "../uploads", product.filename)
-        if (product.filename && fs.existsSync(filePath)) {
-            fs.unlinkSync(filePath)
-            console.log("File deleted:", filePath)
-        }
+        console.log(product)
+        await cloudinary.uploader.destroy(product.productImg_public_id)
 
         const [deleteProductResponse, cartUpdateResponse, orderUpdateResponse] = await Promise.all([
             Product.deleteOne({ _id: id }),
@@ -115,6 +130,7 @@ router.delete("/delete", auth, async (req, res) => {
         })
 
     } catch (error) {
+        console.log(error.message)
         res.status(500).json({
             message: error.message,
             status: false
@@ -123,10 +139,10 @@ router.delete("/delete", auth, async (req, res) => {
 })
 
 router.patch("/edit_product", auth, upload.single("image"), async (req, res) => {
-    const { id, productName, price, description,category } = req.body
+    const { id, productName, price, description, category } = req.body
     try {
-        const response = await Product.findOne({ _id: id }).select("filename")
-        const filename = response.filename
+        const response = await Product.findOne({ _id: id }).select("productImg_public_id")
+        const filename = response.productImg_public_id
 
         const updateData = {
             productName,
@@ -135,12 +151,28 @@ router.patch("/edit_product", auth, upload.single("image"), async (req, res) => 
             category
         }
         if (req.file) {
-            const filePath = path.join(__dirname, "../uploads", filename)
-            if (fs.existsSync(filePath)) {
-                fs.unlinkSync(filePath)
-            }
-            updateData.filename = req.file.filename
+            await cloudinary.uploader.destroy(filename)
+
+            const image = req.file
+            const imageResult = await new Promise((resolve, reject) => {
+                const stream = cloudinary.uploader.upload_stream({
+                    resource_type: "image",
+                    folder: "products",
+                    public_id: Date.now().toString()
+                }, (error, result) => {
+                    if (error) {
+                        reject(error)
+                    } else {
+                        resolve(result)
+                    }
+                })
+                stream.end(image.buffer)
+            })
+            updateData.productImg_url=imageResult.secure_url
+            updateData.productImg_public_id=imageResult.public_id
         }
+
+
 
         const edit = await Product.findOneAndUpdate({ _id: id }, { $set: updateData }, { new: true })
         if (edit) {
@@ -252,7 +284,7 @@ router.delete("/delete_cart", auth, async (req, res) => {
     }
 })
 
-router.post("/search", auth, async (req, res) => {
+router.post("/search", async (req, res) => {
     try {
         const { search } = req.body
         const products = await Product.find({ productName: { $regex: search } })
